@@ -228,7 +228,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
                 _modeSelector(),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<String>(
-                  initialValue: _category,
+                  value: _category,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: _categories
                       .map((c) => DropdownMenuItem(
@@ -375,7 +375,7 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DropdownButtonFormField<bool>(
-          initialValue: _isPaid,
+          value: _isPaid,
           decoration: const InputDecoration(labelText: 'Entry'),
           items: const [
             DropdownMenuItem(value: false, child: Text('Free event')),

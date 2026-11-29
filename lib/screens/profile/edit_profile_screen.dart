@@ -110,7 +110,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               style: TextStyle(fontWeight: FontWeight.w500)),
                           const SizedBox(height: 6),
                           DropdownButtonFormField<String>(
-                            initialValue: _gender,
+                            value: _gender,
                             isExpanded: true, // prevents label overflow
                             items: _genders
                                 .map((g) =>

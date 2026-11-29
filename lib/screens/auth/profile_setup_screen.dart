@@ -162,7 +162,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                 ?.copyWith(fontWeight: FontWeight.w500)),
         const SizedBox(height: 6),
         DropdownButtonFormField<String>(
-          initialValue: _gender,
+          value: _gender,
           isExpanded: true, // fill the Expanded slot; prevents label overflow
           hint: const Text('Select'),
           items: _genders

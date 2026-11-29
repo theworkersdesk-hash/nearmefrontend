@@ -111,7 +111,7 @@ class _NewTicketScreenState extends ConsumerState<NewTicketScreen> {
                       ?.copyWith(fontWeight: FontWeight.w500)),
               const SizedBox(height: 6),
               DropdownButtonFormField<SupportCategory>(
-                initialValue: _category,
+                value: _category,
                 isExpanded: true,
                 items: SupportCategory.values
                     .map((c) => DropdownMenuItem(
