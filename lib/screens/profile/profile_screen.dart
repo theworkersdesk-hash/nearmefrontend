@@ -214,10 +214,90 @@ class ProfileScreen extends ConsumerWidget {
                 MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
               ),
             ),
+            const SizedBox(height: 10),
+            _ActionTile(
+              icon: Icons.delete_forever_outlined,
+              label: 'Delete Account',
+              subtitle: 'Permanently remove your account and data',
+              danger: true,
+              onTap: () => _confirmDeleteAccount(context, ref),
+            ),
           ],
         ),
       ),
     );
+  }
+
+  /// Permanent deletion needs more friction than a Yes/No: the user types
+  /// DELETE, and the copy names what actually goes (their events cascade,
+  /// taking other people's RSVPs with them).
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final messenger = ScaffoldMessenger.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (_, setDialogState) {
+          final canDelete = controller.text.trim().toUpperCase() == 'DELETE';
+          return AlertDialog(
+            title: const Text('Delete account?'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'This cannot be undone. It permanently removes your '
+                  'profile, your connections and messages, and every event '
+                  'you created — including people who already joined them.',
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 13),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Type DELETE to confirm.',
+                  style: TextStyle(
+                      fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: controller,
+                  autofocus: true,
+                  textCapitalization: TextCapitalization.characters,
+                  decoration: const InputDecoration(hintText: 'DELETE'),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext, false),
+                child: const Text('Keep my account'),
+              ),
+              TextButton(
+                onPressed:
+                    canDelete ? () => Navigator.pop(dialogContext, true) : null,
+                child: Text(
+                  'Delete forever',
+                  style: TextStyle(
+                      color: canDelete ? AppColors.error : AppColors.mutedText),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    controller.dispose();
+    if (confirmed != true) return;
+
+    try {
+      await ref.read(authProvider.notifier).deleteAccount();
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Could not delete your account.')),
+      );
+    }
   }
 
   Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
@@ -601,11 +681,16 @@ class _ActionTile extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.subtitle,
+    this.danger = false,
   });
   final IconData icon;
   final String label;
   final String? subtitle;
   final VoidCallback onTap;
+
+  /// Tints the tile red for irreversible actions, so deletion doesn't look
+  /// like just another settings row.
+  final bool danger;
 
   @override
   Widget build(BuildContext context) {
@@ -623,10 +708,13 @@ class _ActionTile extends StatelessWidget {
                 height: 40,
                 width: 40,
                 decoration: BoxDecoration(
-                  color: AppColors.tertiary,
+                  color: danger
+                      ? AppColors.error.withValues(alpha: 0.10)
+                      : AppColors.tertiary,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(icon, color: AppColors.primary, size: 20),
+                child: Icon(icon,
+                    color: danger ? AppColors.error : AppColors.primary, size: 20),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -635,7 +723,11 @@ class _ActionTile extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                      style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: danger ? AppColors.error : AppColors.onSurface),
                     ),
                     if (subtitle != null)
                       Text(

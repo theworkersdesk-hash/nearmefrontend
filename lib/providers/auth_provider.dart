@@ -312,6 +312,15 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = const AuthState(status: AuthStatus.unauthenticated);
   }
 
+  /// Permanently delete the account, then tear down exactly as logout does —
+  /// the socket and cached read models must not outlive the account.
+  Future<void> deleteAccount() async {
+    await _ref.read(authServiceProvider).deleteAccount();
+    _ref.read(socketServiceProvider).dispose();
+    await _ref.read(localCacheProvider).clear();
+    state = const AuthState(status: AuthStatus.unauthenticated);
+  }
+
   void clearError() => state = state.copyWith(clearError: true);
 }
 

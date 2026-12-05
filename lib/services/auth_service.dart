@@ -151,6 +151,20 @@ class AuthService {
     }
   }
 
+  /// Permanently deletes the account and clears local credentials.
+  ///
+  /// Server side this cascades: connections, messages, events the user
+  /// created (including ones others joined), and game rooms they host all go
+  /// with it. Irreversible — only call after an explicit confirmation.
+  Future<void> deleteAccount() async {
+    try {
+      await _api.delete<Map<String, dynamic>>('/users/me');
+    } finally {
+      // The account is gone either way; never leave a token that can't work.
+      await _storage.clear();
+    }
+  }
+
   Future<UserModel> fetchMe() async {
     final data = await _api.get<Map<String, dynamic>>('/users/me');
     return UserModel.fromJson(data);
