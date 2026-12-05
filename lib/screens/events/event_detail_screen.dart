@@ -9,7 +9,6 @@ import '../../models/event_model.dart';
 import '../../providers/event_provider.dart';
 import '../../utils/ui_feedback.dart';
 import '../../widgets/common/avatar.dart';
-import '../../widgets/common/hloppl_button.dart';
 import '../../widgets/maps/static_map_view.dart';
 
 class EventDetailScreen extends ConsumerWidget {
@@ -21,7 +20,12 @@ class EventDetailScreen extends ConsumerWidget {
     final async = ref.watch(eventDetailProvider(eventId));
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Event')),
+      backgroundColor: AppColors.surface,
+      appBar: AppBar(
+        backgroundColor: AppColors.surface,
+        elevation: 0,
+        title: const Text('Event', style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700)),
+      ),
       body: async.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('$e')),
@@ -53,7 +57,7 @@ class EventDetailScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(e.title,
-                    style: Theme.of(context).textTheme.headlineMedium),
+                    style: const TextStyle(fontFamily: 'Inter', fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.onSurface)),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
@@ -114,22 +118,26 @@ class EventDetailScreen extends ConsumerWidget {
                     '${e.participantCount}${e.maxParticipants != null ? ' / ${e.maxParticipants}' : ''} joined',
                     style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 24),
-                HlopplButton(
-                  label: e.isFull ? 'Event Full' : 'Join Event',
-                  onPressed: e.isFull
-                      ? null
-                      : () async {
-                          final ok = await runWithFeedback(
-                            context,
-                            () => ref
-                                .read(eventsProvider.notifier)
-                                .toggleJoin(e, join: true),
-                            successMessage: 'Joined event',
-                          );
-                          if (ok != null) {
-                            ref.invalidate(eventDetailProvider(eventId));
-                          }
-                        },
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton(
+                    onPressed: e.isFull
+                        ? null
+                        : () async {
+                            final ok = await runWithFeedback(
+                              context,
+                              () => ref
+                                  .read(eventsProvider.notifier)
+                                  .toggleJoin(e, join: true),
+                              successMessage: 'Joined event',
+                            );
+                            if (ok != null) {
+                              ref.invalidate(eventDetailProvider(eventId));
+                            }
+                          },
+                    child: Text(e.isFull ? 'Event Full' : 'Join Event'),
+                  ),
                 ),
               ],
             ),

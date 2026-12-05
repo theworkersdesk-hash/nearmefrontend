@@ -202,63 +202,61 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Hey ${firstName.isEmpty ? 'there' : firstName} 👋',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyLarge
-                          ?.copyWith(color: AppColors.mutedText)),
-                  const SizedBox(height: 6),
-                  Text.rich(
-                    TextSpan(
-                      style: Theme.of(context)
-                          .textTheme
-                          .displayLarge
-                          ?.copyWith(fontSize: 30, height: 1.1),
-                      children: const [
-                        TextSpan(text: 'Meet real people\n'),
-                        TextSpan(
-                            text: 'around ',
-                            style: TextStyle(color: AppColors.primary)),
-                        TextSpan(text: 'you.'),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text('Real people. Real connections.',
-                      style: Theme.of(context).textTheme.bodySmall),
-                ],
+              child: Text(
+                'Hey ${firstName.isEmpty ? 'there' : firstName} 👋',
+                style: const TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: 16,
+                  color: AppColors.subtleText,
+                ),
               ),
             ),
-            Column(
-              children: [
-                _circleIcon(Icons.tune, _openFilters),
-                const SizedBox(height: 10),
-                _circleIcon(
-                  Icons.notifications_outlined,
-                  () => Navigator.of(context)
-                      .push(MaterialPageRoute(
-                          builder: (_) => const PendingRequestsScreen()))
-                      .then((_) =>
-                          ref.read(pendingRequestsProvider.notifier).load()),
-                  badge: pending,
-                ),
-              ],
+            _circleIcon(Icons.tune, _openFilters),
+            const SizedBox(width: 10),
+            _circleIcon(
+              Icons.notifications_outlined,
+              () => Navigator.of(context)
+                  .push(MaterialPageRoute(
+                      builder: (_) => const PendingRequestsScreen()))
+                  .then((_) =>
+                      ref.read(pendingRequestsProvider.notifier).load()),
+              badge: pending,
             ),
           ],
         ),
+        const SizedBox(height: 12),
+        Text.rich(
+          TextSpan(
+            style: const TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 30,
+              fontWeight: FontWeight.w800,
+              color: AppColors.onSurface,
+              height: 1.15,
+            ),
+            children: const [
+              TextSpan(text: 'Meet real people\n'),
+              TextSpan(
+                  text: 'around ',
+                  style: TextStyle(color: AppColors.primary)),
+              TextSpan(text: 'you.'),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Real people. Real connections.',
+          style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.subtleText),
+        ),
         const SizedBox(height: 16),
-        // Refresh banner.
         Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             color: AppColors.background,
-            borderRadius: BorderRadius.circular(AppShapes.card),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
                   color: AppColors.primary.withValues(alpha: 0.06),
@@ -274,21 +272,23 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 decoration: BoxDecoration(
                     color: AppColors.tertiary,
                     borderRadius: BorderRadius.circular(12)),
-                child: const Icon(Icons.explore,
-                    color: AppColors.primary, size: 22),
+                child: const Icon(Icons.diamond_outlined,
+                    color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('New people are waiting around you',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w600)),
-                    Text('Refresh to see who\'s new!',
-                        style: Theme.of(context).textTheme.bodySmall),
+                    const Text(
+                      'New people are waiting around you',
+                      style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Refresh to see who\'s new!',
+                      style: TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppColors.subtleText),
+                    ),
                   ],
                 ),
               ),
@@ -308,7 +308,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                       SizedBox(width: 4),
                       Text('Refresh',
                           style: TextStyle(
+                              fontFamily: 'Inter',
                               color: Colors.white,
+                              fontSize: 13,
                               fontWeight: FontWeight.w600)),
                     ],
                   ),
@@ -318,7 +320,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
           ),
         ),
         const SizedBox(height: 20),
-        Text('People Nearby', style: Theme.of(context).textTheme.titleLarge),
+        Row(
+          children: [
+            const Text(
+              'People Nearby',
+              style: TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.onSurface),
+            ),
+            const Spacer(),
+            GestureDetector(
+              onTap: () {},
+              child: const Text(
+                'See more ›',
+                style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.primary),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 4),
       ],
     );

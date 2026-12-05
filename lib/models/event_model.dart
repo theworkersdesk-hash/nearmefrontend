@@ -21,6 +21,7 @@ class EventModel {
     this.isPaid = false,
     this.price,
     this.visibilityRadiusM = 5000,
+    this.isActive = true,
     this.creatorName,
     this.creatorPhotoUrl,
   });
@@ -42,6 +43,10 @@ class EventModel {
   final bool isPaid;
   final int? price; // whole INR; null when free
   final int visibilityRadiusM;
+
+  /// False once the host cancels the event. The public feed never returns
+  /// inactive events, so this is only meaningful in the host's own listing.
+  final bool isActive;
   final int participantCount;
   final String? creatorName;
   final String? creatorPhotoUrl;
@@ -69,6 +74,7 @@ class EventModel {
         'isPaid': isPaid,
         'price': price,
         'visibilityRadiusM': visibilityRadiusM,
+        'isActive': isActive,
         'participantCount': participantCount,
         'creator': {'name': creatorName, 'photoUrl': creatorPhotoUrl},
       };
@@ -94,6 +100,7 @@ class EventModel {
       isPaid: j['isPaid'] as bool? ?? false,
       price: (j['price'] as num?)?.toInt(),
       visibilityRadiusM: (j['visibilityRadiusM'] as num?)?.toInt() ?? 5000,
+      isActive: j['isActive'] as bool? ?? true,
       participantCount: j['participantCount'] as int? ?? 0,
       creatorName: creator?['name'] as String?,
       creatorPhotoUrl: creator?['photoUrl'] as String?,

@@ -26,7 +26,9 @@ android {
         applicationId = "com.nearme.vibe"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = flutter.minSdkVersion // Firebase Auth 5.x requires minSdk 23
+        // Pinned to 23: firebase_auth 5.x requires it, and flutter.minSdkVersion
+        // is still 21, which fails the manifest merge.
+        minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

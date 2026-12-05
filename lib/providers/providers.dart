@@ -6,6 +6,7 @@ import '../services/chat_service.dart';
 import '../services/connection_service.dart';
 import '../services/discover_service.dart';
 import '../services/event_service.dart';
+import '../services/game_service.dart';
 import '../services/google_auth_service.dart';
 import '../services/image_service.dart';
 import '../services/local_cache_service.dart';
@@ -44,6 +45,9 @@ final chatServiceProvider =
 
 final eventServiceProvider = Provider<EventService>(
     (ref) => EventService(ref.watch(apiServiceProvider)));
+
+final gameServiceProvider = Provider<GameService>(
+    (ref) => GameService(ref.watch(apiServiceProvider)));
 
 final mapsServiceProvider = Provider<MapsService>(
     (ref) => MapsService(ref.watch(apiServiceProvider)));

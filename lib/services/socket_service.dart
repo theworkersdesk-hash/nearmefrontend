@@ -38,6 +38,8 @@ class SocketService {
   void markRead(String messageId) =>
       _socket?.emit('message_read', {'messageId': messageId});
 
+  void emit(String event, [dynamic data]) => _socket?.emit(event, data);
+
   void on(String event, void Function(dynamic) handler) =>
       _socket?.on(event, handler);
   void off(String event) => _socket?.off(event);

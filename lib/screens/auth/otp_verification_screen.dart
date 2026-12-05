@@ -7,7 +7,6 @@ import 'package:pinput/pinput.dart';
 import '../../config/constants.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
-import '../../widgets/common/hloppl_button.dart';
 
 /// Navigation args for the OTP screen: verify email first, then phone.
 class OtpArgs {
@@ -152,46 +151,32 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
             child: Column(
               children: [
-                // Shield badge.
+                const SizedBox(height: 20),
                 Container(
-                  height: 64,
-                  width: 64,
+                  width: 60,
+                  height: 60,
                   decoration: BoxDecoration(
-                    color: AppColors.background,
-                    borderRadius: BorderRadius.circular(18),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.15),
-                        blurRadius: 16,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+                    color: AppColors.tertiary,
+                    shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.verified_user,
-                      color: AppColors.primary, size: 30),
+                  child: const Icon(Icons.check, color: AppColors.primary, size: 28),
                 ),
                 const SizedBox(height: 20),
-                Text('Verify your identity',
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium),
-                const SizedBox(height: 8),
-                Text.rich(
-                  TextSpan(
-                    text: 'We\'ve sent a 6-digit verification code to\n',
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodyMedium
-                        ?.copyWith(color: AppColors.mutedText),
-                    children: [
-                      TextSpan(
-                        text: _masked,
-                        style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                  ),
+                const Text(
+                  'Verify your identity',
                   textAlign: TextAlign.center,
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.onSurface),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'We\'ve sent a 6-digit verification code to',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'Inter', fontSize: 14, color: AppColors.subtleText),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _masked,
+                  style: const TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.primary),
                 ),
                 const SizedBox(height: 12),
                 _StepIndicator(step: _step),
@@ -225,11 +210,22 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
                         onCompleted: (_) => _verify(),
                       ),
                       const SizedBox(height: 24),
-                      HlopplButton(
-                        label: 'Verify Identity',
-                        trailingIcon: Icons.arrow_forward,
-                        isLoading: isLoading,
-                        onPressed: _verify,
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton(
+                          onPressed: isLoading ? null : _verify,
+                          child: isLoading
+                              ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                              : const Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Text('Verify Identity'),
+                                    SizedBox(width: 8),
+                                    Icon(Icons.arrow_forward, size: 18),
+                                  ],
+                                ),
+                        ),
                       ),
                       const SizedBox(height: 24),
                       const Divider(color: AppColors.border),

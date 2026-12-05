@@ -99,29 +99,43 @@ class _HomeShellState extends ConsumerState<HomeShell>
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: IndexedStack(index: _index, children: _tabs),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
-        backgroundColor: AppColors.background,
-        indicatorColor: AppColors.tertiary,
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.explore_outlined),
-              selectedIcon: Icon(Icons.explore),
-              label: 'Discover'),
-          NavigationDestination(
-              icon: Icon(Icons.chat_bubble_outline),
-              selectedIcon: Icon(Icons.chat_bubble),
-              label: 'Chat'),
-          NavigationDestination(
-              icon: Icon(Icons.celebration_outlined),
-              selectedIcon: Icon(Icons.celebration),
-              label: 'Events'),
-          NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Me'),
-        ],
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: AppColors.background,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 12,
+              offset: const Offset(0, -2),
+            ),
+          ],
+        ),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (i) => setState(() => _index = i),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          indicatorColor: AppColors.tertiary,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.home_outlined, color: AppColors.mutedText),
+                selectedIcon: Icon(Icons.home, color: AppColors.primary),
+                label: 'Home'),
+            NavigationDestination(
+                icon: Icon(Icons.explore_outlined, color: AppColors.mutedText),
+                selectedIcon: Icon(Icons.explore, color: AppColors.primary),
+                label: 'Explore'),
+            NavigationDestination(
+                icon: Icon(Icons.chat_bubble_outline, color: AppColors.mutedText),
+                selectedIcon: Icon(Icons.chat_bubble, color: AppColors.primary),
+                label: 'Messages'),
+            NavigationDestination(
+                icon: Icon(Icons.person_outline, color: AppColors.mutedText),
+                selectedIcon: Icon(Icons.person, color: AppColors.primary),
+                label: 'Profile'),
+          ],
+        ),
       ),
     );
   }

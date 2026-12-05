@@ -185,6 +185,14 @@ final eventQuotaProvider = FutureProvider<EventQuota>((ref) async {
   return ref.read(eventServiceProvider).quota();
 });
 
+/// The caller's own posted events, keyed by status (`upcoming`/`past`/`all`).
+/// Invalidate after an edit or cancel so the list reflects the change — this
+/// is intentionally not cached server-side for the same reason.
+final myEventsProvider =
+    FutureProvider.family<EventPage, String>((ref, status) async {
+  return ref.read(eventServiceProvider).myEvents(status: status);
+});
+
 /// Premium plan catalog (₹99/mo, ₹219/3mo) for the paywall sheet.
 final eventPlansProvider = FutureProvider<List<PremiumPlan>>((ref) async {
   return ref.read(eventServiceProvider).plans();

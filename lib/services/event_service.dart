@@ -95,6 +95,37 @@ class EventService {
         total: p['total'] as int? ?? 0);
   }
 
+  /// The caller's own events, including past and cancelled ones.
+  /// [status] is one of `upcoming`, `past`, `all`.
+  Future<EventPage> myEvents({
+    String status = 'all',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final data = await _api.get<Map<String, dynamic>>('/events/mine', query: {
+      'status': status,
+      'page': page,
+      'limit': limit,
+    });
+    final events = (data['events'] as List)
+        .map((e) => EventModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final p = data['pagination'] as Map<String, dynamic>;
+    return EventPage(
+        events: events,
+        hasMore: p['hasMore'] as bool? ?? false,
+        total: p['total'] as int? ?? 0);
+  }
+
+  /// Host-only edit. Send just the fields being changed.
+  Future<EventModel> update(String id, Map<String, dynamic> body) async {
+    final data = await _api.put<Map<String, dynamic>>('/events/$id', data: body);
+    return EventModel.fromJson(data);
+  }
+
+  /// Host-only cancel. Soft-delete server side, so it stays in the host's list.
+  Future<void> remove(String id) => _api.delete('/events/$id');
+
   Future<EventModel> detail(String id) async {
     final data = await _api.get<Map<String, dynamic>>('/events/$id');
     return EventModel.fromJson(data);

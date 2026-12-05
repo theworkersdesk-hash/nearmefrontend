@@ -5,13 +5,12 @@ import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/event_provider.dart';
 import '../../widgets/common/avatar_uploader.dart';
-import '../../widgets/common/hloppl_button.dart';
 import '../../widgets/events/premium_plans_sheet.dart';
 import '../events/create_event_screen.dart';
 import '../support/help_support_screen.dart';
 import 'edit_profile_screen.dart';
+import 'my_events_screen.dart';
 
-/// The "Me" tab — profile card + interests + account actions.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -19,13 +18,6 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final user = ref.watch(authProvider).user;
     if (user == null) return const SizedBox.shrink();
-
-    final gen = switch (user.generationCategory) {
-      'gen_z' => 'Gen Z',
-      'millennial' => 'Millennial',
-      'gen_x' => 'Gen X',
-      _ => null,
-    };
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -35,43 +27,40 @@ class ProfileScreen extends ConsumerWidget {
           children: [
             Row(
               children: [
-                Text('My Profile',
-                    style: Theme.of(context)
-                        .textTheme
-                        .displayLarge
-                        ?.copyWith(fontSize: 26)),
+                const Icon(Icons.location_on_outlined, size: 20, color: AppColors.primary),
                 const Spacer(),
-                Material(
-                  color: AppColors.tertiary,
-                  shape: const CircleBorder(),
-                  child: InkWell(
-                    customBorder: const CircleBorder(),
-                    onTap: () => _confirmLogout(context, ref),
-                    child: const Padding(
-                      padding: EdgeInsets.all(10),
-                      child: Icon(Icons.logout,
-                          color: AppColors.primaryDark, size: 20),
-                    ),
+                const Text(
+                  'Gather',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
                   ),
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => _confirmLogout(context, ref),
+                  child: const Icon(Icons.settings_outlined, size: 22, color: AppColors.onSurface),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            // Profile card.
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFF3E9FB), AppColors.background],
+                  colors: [Color(0xFFF3EEFF), AppColors.background],
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.08),
-                      blurRadius: 20,
-                      offset: const Offset(0, 8)),
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
                 ],
               ),
               child: Column(
@@ -80,77 +69,136 @@ class ProfileScreen extends ConsumerWidget {
                   const SizedBox(height: 14),
                   Text(
                     '${user.fullName ?? 'You'}${user.age != null ? ', ${user.age}' : ''}',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  if (gen != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Chip(label: Text(gen)),
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.onSurface,
                     ),
+                  ),
                   if (user.bio != null && user.bio!.isNotEmpty) ...[
-                    const SizedBox(height: 12),
-                    Text(user.bio!,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium),
+                    const SizedBox(height: 8),
+                    Text(
+                      user.bio!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 13,
+                        color: AppColors.subtleText,
+                        height: 1.5,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 18),
                   SizedBox(
-                    width: 200,
-                    child: HlopplButton(
-                      label: 'Edit Profile',
-                      height: 48,
+                    width: 180,
+                    height: 44,
+                    child: ElevatedButton(
                       onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(
-                              builder: (_) => const EditProfileScreen())),
+                        MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.onSurface,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        textStyle: const TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      child: const Text('Edit Profile'),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 28),
+            const SizedBox(height: 20),
+            const _StatsRow(),
+            const SizedBox(height: 24),
             Row(
               children: [
-                const Icon(Icons.celebration_outlined,
-                    size: 20, color: AppColors.primaryDark),
-                const SizedBox(width: 6),
-                Text('My Events',
-                    style: Theme.of(context).textTheme.titleLarge),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const _EventsSection(),
-            const SizedBox(height: 28),
-            Row(
-              children: [
-                const Icon(Icons.interests_outlined,
-                    size: 20, color: AppColors.primaryDark),
-                const SizedBox(width: 6),
-                Text('My Interests',
-                    style: Theme.of(context).textTheme.titleLarge),
+                const Text('😊', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 8),
+                const Text(
+                  'My Interests',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             if (user.interests.isEmpty)
-              Text('Add interests from Edit Profile',
-                  style: Theme.of(context).textTheme.bodySmall)
+              const Text(
+                'Add interests from Edit Profile',
+                style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText),
+              )
             else
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (var i = 0; i < user.interests.length; i++)
-                    _InterestChip(label: user.interests[i], index: i),
+                  for (final interest in user.interests)
+                    _InterestChip(label: interest),
+                  GestureDetector(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                    ),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: const Text(
+                        '+ Add',
+                        style: TextStyle(fontFamily: 'Inter', fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.onSurface),
+                      ),
+                    ),
+                  ),
                 ],
               ),
-            const SizedBox(height: 28),
-            Text('Support', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                const Text('📅', style: TextStyle(fontSize: 18)),
+                const SizedBox(width: 8),
+                const Text(
+                  'Upcoming Events',
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
+            const _EventsSection(),
+            const SizedBox(height: 20),
+            _ActionTile(
+              icon: Icons.event_note_outlined,
+              label: 'My Events',
+              subtitle: 'View and manage events you posted',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const MyEventsScreen()),
+              ),
+            ),
+            const SizedBox(height: 10),
             _ActionTile(
               icon: Icons.help_outline,
               label: 'Help & Support',
               subtitle: 'FAQs and your requests',
-              onTap: () => Navigator.of(context).push(MaterialPageRoute(
-                  builder: (_) => const HelpSupportScreen())),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HelpSupportScreen()),
+              ),
             ),
           ],
         ),
@@ -166,12 +214,12 @@ class ProfileScreen extends ConsumerWidget {
         content: const Text('You can log back in anytime.'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child:
-                const Text('Log out', style: TextStyle(color: AppColors.error)),
+            child: const Text('Log out', style: TextStyle(color: AppColors.error)),
           ),
         ],
       ),
@@ -180,8 +228,75 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-/// Event-creation entry point + monthly quota. Free users get 3 events/month;
-/// once exhausted, creating more requires the premium plan (paywall).
+class _StatsRow extends ConsumerWidget {
+  const _StatsRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final quotaAsync = ref.watch(eventQuotaProvider);
+
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(
+              color: AppColors.tertiary,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  quotaAsync.whenOrNull(data: (q) => '${q.limit - q.remaining}') ?? '--',
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'EVENTS ATTENDED',
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.subtleText, letterSpacing: 0.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(
+              color: AppColors.tertiary,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  quotaAsync.whenOrNull(data: (q) => '${q.limit - q.remaining}') ?? '--',
+                  style: const TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'HOSTED',
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 10, fontWeight: FontWeight.w600, color: AppColors.subtleText, letterSpacing: 0.5),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _EventsSection extends ConsumerWidget {
   const _EventsSection();
 
@@ -194,11 +309,7 @@ class _EventsSection extends ConsumerWidget {
         child: Center(
           child: Padding(
             padding: EdgeInsets.all(8),
-            child: SizedBox(
-              height: 20,
-              width: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+            child: SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
           ),
         ),
       ),
@@ -207,12 +318,14 @@ class _EventsSection extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text("Couldn't load your event quota.",
-                style: TextStyle(color: AppColors.mutedText)),
+                style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText)),
             const SizedBox(height: 12),
-            HlopplButton(
-              label: 'Create Event',
-              height: 48,
-              onPressed: () => _createEvent(context, ref, canCreate: true),
+            SizedBox(
+              height: 44,
+              child: ElevatedButton(
+                onPressed: () => _createEvent(context, ref, canCreate: true),
+                child: const Text('Create Event'),
+              ),
             ),
           ],
         ),
@@ -220,7 +333,6 @@ class _EventsSection extends ConsumerWidget {
       data: (q) {
         final subtitle = q.isPremium
             ? 'Premium — unlimited events'
-                '${q.premiumUntil != null ? ' until ${_fmtDate(q.premiumUntil!)}' : ''}'
             : '${q.remaining} of ${q.limit} free events left this month';
 
         return _EventsCard(
@@ -229,32 +341,45 @@ class _EventsSection extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Icon(q.isPremium ? Icons.workspace_premium : Icons.event_note,
-                      color: AppColors.primary, size: 22),
-                  const SizedBox(width: 10),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.tertiary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      q.isPremium ? Icons.workspace_premium : Icons.event_note,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(subtitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyLarge
-                                ?.copyWith(fontWeight: FontWeight.w600)),
+                        Text(
+                          subtitle,
+                          style: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                        ),
                         if (!q.isPremium && q.resetsAt != null)
-                          Text('Resets on ${_fmtDate(q.resetsAt!)}',
-                              style: Theme.of(context).textTheme.bodySmall),
+                          Text(
+                            'Resets on ${_fmtDate(q.resetsAt!)}',
+                            style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppColors.subtleText),
+                          ),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              HlopplButton(
-                label: q.canCreate ? 'Create Event' : 'Upgrade to create more',
-                height: 48,
-                onPressed: () =>
-                    _createEvent(context, ref, canCreate: q.canCreate),
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 44,
+                child: ElevatedButton(
+                  onPressed: () => _createEvent(context, ref, canCreate: q.canCreate),
+                  child: Text(q.canCreate ? 'Create Event' : 'Upgrade to create more'),
+                ),
               ),
             ],
           ),
@@ -263,12 +388,9 @@ class _EventsSection extends ConsumerWidget {
     );
   }
 
-  Future<void> _createEvent(BuildContext context, WidgetRef ref,
-      {required bool canCreate}) async {
+  Future<void> _createEvent(BuildContext context, WidgetRef ref, {required bool canCreate}) async {
     if (!canCreate) {
-      // Free monthly allowance exhausted — open the premium paywall instead.
-      await showPremiumPlansSheet(context,
-          reason: "You've used all your free events this month.");
+      await showPremiumPlansSheet(context, reason: "You've used all your free events this month.");
       return;
     }
     final created = await Navigator.of(context).push<bool>(
@@ -281,16 +403,12 @@ class _EventsSection extends ConsumerWidget {
   }
 
   static String _fmtDate(DateTime d) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-    ];
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     final local = d.toLocal();
     return '${local.day} ${months[local.month - 1]} ${local.year}';
   }
 }
 
-/// Rounded container used by the events section cards.
 class _EventsCard extends StatelessWidget {
   const _EventsCard({required this.child});
   final Widget child;
@@ -300,16 +418,15 @@ class _EventsCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppShapes.card),
-        border: Border.all(color: AppColors.tertiary),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
       ),
       child: child,
     );
   }
 }
 
-/// A tappable settings-style row (icon + label + chevron).
 class _ActionTile extends StatelessWidget {
   const _ActionTile({
     required this.icon,
@@ -325,10 +442,10 @@ class _ActionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(AppShapes.card),
+      color: AppColors.background,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
-        borderRadius: BorderRadius.circular(AppShapes.card),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -338,23 +455,25 @@ class _ActionTile extends StatelessWidget {
                 height: 40,
                 width: 40,
                 decoration: BoxDecoration(
-                    color: AppColors.tertiary,
-                    borderRadius: BorderRadius.circular(12)),
-                child: Icon(icon, color: AppColors.primaryDark, size: 20),
+                  color: AppColors.tertiary,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(icon, color: AppColors.primary, size: 20),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(label,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.w600)),
+                    Text(
+                      label,
+                      style: const TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                    ),
                     if (subtitle != null)
-                      Text(subtitle!,
-                          style: Theme.of(context).textTheme.bodySmall),
+                      Text(
+                        subtitle!,
+                        style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppColors.subtleText),
+                      ),
                   ],
                 ),
               ),
@@ -367,30 +486,28 @@ class _ActionTile extends StatelessWidget {
   }
 }
 
-/// Interest chip with a rotating pastel palette (design's colorful chips).
 class _InterestChip extends StatelessWidget {
-  const _InterestChip({required this.label, required this.index});
+  const _InterestChip({required this.label});
   final String label;
-  final int index;
-
-  static const _palette = [
-    (bg: Color(0xFFDDEEFF), fg: Color(0xFF2A6FB0)),
-    (bg: Color(0xFFFCE0DA), fg: Color(0xFFB0492A)),
-    (bg: Color(0xFFFDEFD6), fg: Color(0xFFB08A2A)),
-    (bg: Color(0xFFEDE0FB), fg: Color(0xFF7B2D8E)),
-    (bg: Color(0xFFE0F5E4), fg: Color(0xFF2A8B45)),
-  ];
 
   @override
   Widget build(BuildContext context) {
-    final c = _palette[index % _palette.length];
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-          color: c.bg, borderRadius: BorderRadius.circular(AppShapes.pill)),
-      child: Text(label,
-          style: TextStyle(
-              color: c.fg, fontWeight: FontWeight.w600, fontSize: 13)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        borderRadius: BorderRadius.circular(20),
+        color: AppColors.tertiary,
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontFamily: 'Inter',
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          color: AppColors.primary,
+        ),
+      ),
     );
   }
 }

@@ -6,7 +6,6 @@ import '../../providers/event_provider.dart';
 import '../../providers/providers.dart';
 import '../../services/api_exception.dart';
 import '../../services/event_service.dart';
-import '../common/hloppl_button.dart';
 
 /// Opens the premium paywall as a bottom sheet. Returns `true` if the user
 /// successfully upgraded. [reason] is an optional one-line context ("50 km
@@ -94,32 +93,41 @@ class _PremiumPlansSheetState extends ConsumerState<_PremiumPlansSheet> {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              const Icon(Icons.workspace_premium, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Text('Go Premium',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.bold)),
-            ],
+          const Center(
+            child: Icon(Icons.workspace_premium, color: AppColors.primary, size: 36),
+          ),
+          const SizedBox(height: 12),
+          const Center(
+            child: Text(
+              'Upgrade to Premium',
+              style: TextStyle(fontFamily: 'Inter', fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.onSurface),
+            ),
           ),
           if (widget.reason != null) ...[
             const SizedBox(height: 6),
-            Text(widget.reason!,
-                style: const TextStyle(color: AppColors.mutedText)),
+            Center(
+              child: Text(widget.reason!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.subtleText)),
+            ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           for (final perk in _premiumPerks)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle,
-                      color: AppColors.primary, size: 18),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(perk)),
+                  Container(
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      color: AppColors.tertiary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.check, color: AppColors.primary, size: 14),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(child: Text(perk, style: const TextStyle(fontFamily: 'Inter', fontSize: 14, color: AppColors.onSurface))),
                 ],
               ),
             ),
@@ -131,16 +139,22 @@ class _PremiumPlansSheetState extends ConsumerState<_PremiumPlansSheet> {
               onTap: () => setState(() => _selected = p.code),
             ),
           const SizedBox(height: 16),
-          HlopplButton(
-            label: 'Upgrade now',
-            isLoading: _busy,
-            onPressed: _subscribe,
+          SizedBox(
+            width: double.infinity,
+            height: 52,
+            child: ElevatedButton(
+              onPressed: _busy ? null : _subscribe,
+              child: _busy
+                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  : const Text('Upgrade now'),
+            ),
           ),
           const SizedBox(height: 8),
           Center(
             child: TextButton(
               onPressed: _busy ? null : () => Navigator.of(context).pop(false),
-              child: const Text('Not now'),
+              child: const Text('Not now',
+                  style: TextStyle(fontFamily: 'Inter', fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.subtleText)),
             ),
           ),
         ],
@@ -187,17 +201,14 @@ class _PlanTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(plan.label,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                      style: const TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.onSurface)),
                   Text('≈ ₹$perMonth / month',
-                      style: Theme.of(context).textTheme.bodySmall),
+                      style: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppColors.subtleText)),
                 ],
               ),
             ),
             Text('₹${plan.priceInr}',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.bold)),
+                style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.primary)),
           ],
         ),
       ),

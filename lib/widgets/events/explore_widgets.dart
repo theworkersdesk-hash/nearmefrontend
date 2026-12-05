@@ -71,16 +71,13 @@ class SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        Text(title, style: const TextStyle(fontFamily: 'Inter', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.onSurface)),
         if (suffix != null) ...[
           const SizedBox(width: 6),
           Padding(
             padding: const EdgeInsets.only(bottom: 2),
             child: Text(suffix!,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.mutedText)),
+                style: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText)),
           ),
         ],
         const Spacer(),
@@ -89,15 +86,17 @@ class SectionHeader extends StatelessWidget {
           InkWell(
             onTap: onSeeAll,
             borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
               child: Row(
                 children: [
                   Text('See all',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 14,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600)),
-                  const Icon(Icons.chevron_right,
+                  Icon(Icons.chevron_right,
                       size: 18, color: AppColors.primary),
                 ],
               ),
@@ -330,19 +329,21 @@ class GroupCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppShapes.card),
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            height: 52,
-            width: 52,
+            height: 48,
+            width: 48,
             decoration: BoxDecoration(
               color: tint,
-              borderRadius: BorderRadius.circular(16),
+              shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: Colors.white, size: 26),
+            child: Icon(icon, color: Colors.white, size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -350,37 +351,46 @@ class GroupCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
+                    style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.onSurface)),
+                const SizedBox(height: 4),
                 Text(description,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
+                    style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 12,
+                        color: AppColors.subtleText)),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     const Icon(Icons.people_outline,
-                        size: 15, color: AppColors.mutedText),
+                        size: 14, color: AppColors.mutedText),
                     const SizedBox(width: 4),
                     Text('$members Members',
-                        style: Theme.of(context).textTheme.bodySmall),
+                        style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.subtleText)),
                     const Spacer(),
                     GestureDetector(
                       onTap: onJoin,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                            horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
                           color: tint,
                           borderRadius: BorderRadius.circular(AppShapes.pill),
                         ),
                         child: const Text('Join Group',
                             style: TextStyle(
+                                fontFamily: 'Inter',
                                 color: Colors.white,
-                                fontSize: 13,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w600)),
                       ),
                     ),

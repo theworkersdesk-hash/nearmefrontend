@@ -7,12 +7,10 @@ import '../../models/event_model.dart';
 import '../../providers/event_provider.dart';
 import '../../widgets/events/event_card.dart';
 import '../../widgets/events/explore_widgets.dart';
+import '../games/game_home_screen.dart';
 import 'event_detail_screen.dart';
 import 'event_list_screen.dart';
 
-/// "Explore vibes" — the events discovery screen. A curated, sectioned layout:
-/// Offline Experiences (image cards) + Play Arena (online events as game tiles)
-/// + Groups Near You (coming soon). Searching collapses to a flat result list.
 class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
 
@@ -24,13 +22,10 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   final _search = TextEditingController();
   String _query = '';
 
-  // Static demo groups — "Groups Near You" isn't backed by the API yet, so
-  // these mirror the design and show a coming-soon toast when tapped.
   static const _demoGroups = [
     (
       title: 'Chill & Connect',
-      description:
-          'Meet new people, share conversations, coffee and good vibes.',
+      description: 'Meet new people, share conversations, coffee and good vibes.',
       members: 246,
       icon: Icons.people_alt,
       tint: AppColors.primary,
@@ -83,8 +78,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      // "Create" now lives in the Profile tab (see ProfileScreen) so event
-      // creation and its monthly quota are managed in one place.
       body: SafeArea(
         child: Column(
           children: [
@@ -96,10 +89,12 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                     children: [
                       Text.rich(
                         TextSpan(
-                          style: Theme.of(context)
-                              .textTheme
-                              .displayLarge
-                              ?.copyWith(fontSize: 28),
+                          style: const TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 26,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.onSurface,
+                          ),
                           children: const [
                             TextSpan(text: 'Explore '),
                             TextSpan(
@@ -110,15 +105,15 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                         ),
                       ),
                       const Spacer(),
-                      Material(
-                        color: AppColors.background,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14)),
-                        child: const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: Icon(Icons.calendar_today_outlined,
-                              color: AppColors.primary, size: 20),
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: AppColors.background,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: AppColors.border),
                         ),
+                        child: const Icon(Icons.calendar_today_outlined,
+                            color: AppColors.primary, size: 20),
                       ),
                     ],
                   ),
@@ -128,18 +123,21 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                     onChanged: (v) => setState(() => _query = v),
                     decoration: InputDecoration(
                       hintText: 'Search experiences, games & more',
-                      prefixIcon:
-                          const Icon(Icons.search, color: AppColors.primary),
+                      hintStyle: const TextStyle(fontFamily: 'Inter', fontSize: 14, color: AppColors.mutedText),
+                      prefixIcon: const Icon(Icons.search, color: AppColors.mutedText),
                       fillColor: AppColors.background,
-                      contentPadding: const EdgeInsets.symmetric(
-                          vertical: 0, horizontal: 16),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppShapes.pill),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(color: AppColors.border),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(AppShapes.pill),
-                        borderSide: BorderSide.none,
+                        borderSide: const BorderSide(color: AppColors.border),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(AppShapes.pill),
+                        borderSide: const BorderSide(color: AppColors.primary),
                       ),
                     ),
                   ),
@@ -169,7 +167,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       );
     }
 
-    // While searching, collapse the sections into a single result list.
     if (_query.trim().isNotEmpty) {
       return _searchResults(notifier);
     }
@@ -193,7 +190,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     if (results.isEmpty) {
       return Center(
         child: Text('No matches for "$_query"',
-            style: const TextStyle(color: AppColors.mutedText)),
+            style: const TextStyle(fontFamily: 'Inter', color: AppColors.mutedText)),
       );
     }
     return RefreshIndicator(
@@ -208,15 +205,14 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   }
 
   Widget _offlineSection(List<EventModel> events) {
-    final offline =
-        events.where((e) => !e.isOnline).toList(growable: false);
+    final offline = events.where((e) => !e.isOnline).toList(growable: false);
     final position = ref.watch(userPositionProvider).valueOrNull;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 12, 12),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
           child: SectionHeader(
             title: 'Offline Experiences',
             onSeeAll: offline.isEmpty
@@ -230,15 +226,21 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
         if (offline.isEmpty)
           const _EmptyHint('No offline experiences nearby yet.')
         else
-          SizedBox(
-            height: 232,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: offline.length,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.85,
+              ),
+              itemCount: offline.length > 4 ? 4 : offline.length,
               itemBuilder: (_, i) {
                 final e = offline[i];
-                return ExperienceCard(
+                return _OfflineGridCard(
                   event: e,
                   badgeLabel: _distanceLabel(position, e),
                   onTap: () => _openDetail(e),
@@ -256,10 +258,10 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 12, 12),
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: SectionHeader(
             title: 'Play Arena',
-            suffix: '(Online)',
+            suffix: '(Online Games)',
             onSeeAll: online.isEmpty
                 ? null
                 : () => Navigator.of(context).push(MaterialPageRoute(
@@ -268,18 +270,21 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
                     )),
           ),
         ),
-        if (online.isEmpty)
-          const _EmptyHint('No online games running right now.')
-        else
-          SizedBox(
-            height: 150,
+        SizedBox(
+            height: 120,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
-              itemCount: online.length,
+              itemCount: 1 + online.length,
               separatorBuilder: (_, __) => const SizedBox(width: 16),
-              itemBuilder: (_, i) =>
-                  GameTile(event: online[i], onTap: () => _openDetail(online[i])),
+              itemBuilder: (_, i) {
+                if (i == 0) {
+                  return _WordTraitorTile(onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const GameHomeScreen()),
+                  ));
+                }
+                return _CircularGameTile(event: online[i - 1], onTap: () => _openDetail(online[i - 1]));
+              },
             ),
           ),
       ],
@@ -302,6 +307,7 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
               ),
               child: const Text('Coming soon',
                   style: TextStyle(
+                      fontFamily: 'Inter',
                       color: AppColors.primaryDark,
                       fontSize: 11,
                       fontWeight: FontWeight.w600)),
@@ -328,8 +334,6 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
     );
   }
 
-  /// A "450 m"/"1.2 km" badge when we know both positions, else a category
-  /// label (e.g. "Food Fest") so the card is never blank.
   String _distanceLabel(Position? me, EventModel e) {
     if (me != null && e.latitude != null && e.longitude != null) {
       final meters = Geolocator.distanceBetween(
@@ -341,6 +345,213 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   }
 }
 
+class _OfflineGridCard extends StatelessWidget {
+  const _OfflineGridCard({
+    required this.event,
+    required this.onTap,
+    this.badgeLabel,
+  });
+
+  final EventModel event;
+  final VoidCallback onTap;
+  final String? badgeLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final visual = categoryVisual(event.category);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: LinearGradient(
+            colors: visual.gradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (event.coverImageUrl != null)
+              Image.network(event.coverImageUrl!, fit: BoxFit.cover),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black54, Colors.black87],
+                  stops: [0.3, 0.65, 1],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (badgeLabel != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.place, size: 12, color: Colors.white),
+                          const SizedBox(width: 2),
+                          Text(badgeLabel!,
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
+                        ],
+                      ),
+                    ),
+                  const Spacer(),
+                  Text(
+                    event.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: 'Inter',
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    event.description,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CircularGameTile extends StatelessWidget {
+  const _CircularGameTile({required this.event, required this.onTap});
+
+  final EventModel event;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final visual = categoryVisual(event.category);
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 80,
+        child: Column(
+          children: [
+            Container(
+              height: 64,
+              width: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: visual.gradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: visual.gradient.last.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Icon(visual.icon, color: Colors.white, size: 28),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              event.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              '${event.participantCount} playing',
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.primary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WordTraitorTile extends StatelessWidget {
+  const _WordTraitorTile({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: SizedBox(
+        width: 80,
+        child: Column(
+          children: [
+            Container(
+              height: 64,
+              width: 64,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [AppColors.primary, AppColors.primary.withValues(alpha: 0.7)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.psychology_alt, color: Colors.white, size: 28),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Word Traitor',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+            ),
+            const SizedBox(height: 2),
+            const Text(
+              'Party Game',
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontFamily: 'Inter', fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.primary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _EmptyHint extends StatelessWidget {
   const _EmptyHint(this.text);
   final String text;
@@ -348,6 +559,6 @@ class _EmptyHint extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
         child: Text(text,
-            style: const TextStyle(color: AppColors.mutedText, fontSize: 13)),
+            style: const TextStyle(fontFamily: 'Inter', color: AppColors.mutedText, fontSize: 13)),
       );
 }

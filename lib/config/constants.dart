@@ -23,6 +23,8 @@ class AppConstants {
   static const int otpResendSeconds = 60;
 
   // Profile.
+  /// Advisory only — interests are optional on profile setup and edit, and the
+  /// backend accepts the field as optional. Not enforced as a submit gate.
   static const int minInterests = 3;
   static const int maxBioLength = 500;
 

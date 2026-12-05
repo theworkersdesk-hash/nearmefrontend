@@ -66,4 +66,5 @@ flutter:
     - assets/images/logo_mark.svg
     - assets/images/connection.svg
     - assets/images/
+    - assets/images/welcome/
     - assets/icons/
