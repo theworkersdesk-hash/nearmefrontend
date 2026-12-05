@@ -10,6 +10,7 @@ import '../../widgets/events/premium_plans_sheet.dart';
 import '../events/create_event_screen.dart';
 import '../events/event_detail_screen.dart';
 import '../support/help_support_screen.dart';
+import 'blocked_users_screen.dart';
 import 'edit_profile_screen.dart';
 import 'my_events_screen.dart';
 
@@ -187,6 +188,15 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             const _EventsSection(),
             const SizedBox(height: 20),
+            _ActionTile(
+              icon: Icons.block_outlined,
+              label: 'Blocked Users',
+              subtitle: 'Review and unblock people',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
+              ),
+            ),
+            const SizedBox(height: 10),
             _ActionTile(
               icon: Icons.event_note_outlined,
               label: 'My Events',
