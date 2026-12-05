@@ -66,6 +66,25 @@ class PremiumPlan {
       );
 }
 
+/// Profile counters returned by `GET /events/stats`.
+class EventStats {
+  const EventStats({
+    required this.hosted,
+    required this.attended,
+    required this.upcoming,
+  });
+
+  final int hosted;
+  final int attended;
+  final int upcoming;
+
+  factory EventStats.fromJson(Map<String, dynamic> j) => EventStats(
+        hosted: (j['hosted'] as num?)?.toInt() ?? 0,
+        attended: (j['attended'] as num?)?.toInt() ?? 0,
+        upcoming: (j['upcoming'] as num?)?.toInt() ?? 0,
+      );
+}
+
 class EventService {
   EventService(this._api);
   final ApiService _api;
@@ -115,6 +134,34 @@ class EventService {
         events: events,
         hasMore: p['hasMore'] as bool? ?? false,
         total: p['total'] as int? ?? 0);
+  }
+
+  /// Events the caller has joined (hosted ones included — creators auto-join).
+  Future<EventPage> joinedEvents({
+    String status = 'upcoming',
+    int page = 1,
+    int limit = 20,
+  }) async {
+    final data = await _api.get<Map<String, dynamic>>('/events/joined', query: {
+      'status': status,
+      'page': page,
+      'limit': limit,
+    });
+    final events = (data['events'] as List)
+        .map((e) => EventModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+    final p = data['pagination'] as Map<String, dynamic>;
+    return EventPage(
+        events: events,
+        hasMore: p['hasMore'] as bool? ?? false,
+        total: p['total'] as int? ?? 0);
+  }
+
+  /// Profile counters. Distinct from [quota], which is the monthly creation
+  /// allowance and says nothing about what was hosted or attended.
+  Future<EventStats> stats() async {
+    final data = await _api.get<Map<String, dynamic>>('/events/stats');
+    return EventStats.fromJson(data);
   }
 
   /// Host-only edit. Send just the fields being changed.

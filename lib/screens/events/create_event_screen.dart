@@ -236,6 +236,8 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     if (!mounted) return;
     if (ok) {
       ref.invalidate(eventQuotaProvider);
+      ref.invalidate(eventStatsProvider);
+      ref.invalidate(joinedEventsProvider('upcoming'));
       Navigator.of(context).pop(true);
     } else {
       _snack(ref.read(eventsProvider).error ?? 'Could not create event');

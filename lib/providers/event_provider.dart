@@ -193,6 +193,21 @@ final myEventsProvider =
   return ref.read(eventServiceProvider).myEvents(status: status);
 });
 
+/// Profile counters (hosted / attended / upcoming). Distinct from
+/// [eventQuotaProvider], which is the monthly creation allowance — the profile
+/// used to render the quota for both stat tiles, showing the same wrong number
+/// twice. Invalidate after create/join/leave/cancel.
+final eventStatsProvider = FutureProvider<EventStats>((ref) async {
+  return ref.read(eventServiceProvider).stats();
+});
+
+/// Events the caller has joined, keyed by status. Powers the profile's
+/// "Upcoming Events" section, which previously showed the quota card instead.
+final joinedEventsProvider =
+    FutureProvider.family<EventPage, String>((ref, status) async {
+  return ref.read(eventServiceProvider).joinedEvents(status: status);
+});
+
 /// Premium plan catalog (₹99/mo, ₹219/3mo) for the paywall sheet.
 final eventPlansProvider = FutureProvider<List<PremiumPlan>>((ref) async {
   return ref.read(eventServiceProvider).plans();

@@ -102,6 +102,8 @@ class _MyEventsList extends ConsumerWidget {
                 ref.invalidate(myEventsProvider('upcoming'));
                 ref.invalidate(myEventsProvider('past'));
                 ref.invalidate(eventQuotaProvider);
+                ref.invalidate(eventStatsProvider);
+                ref.invalidate(joinedEventsProvider('upcoming'));
               },
             ),
           ),

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/theme.dart';
+import '../../models/event_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/event_provider.dart';
 import '../../widgets/common/avatar_uploader.dart';
 import '../../widgets/events/premium_plans_sheet.dart';
 import '../events/create_event_screen.dart';
+import '../events/event_detail_screen.dart';
 import '../support/help_support_screen.dart';
 import 'edit_profile_screen.dart';
 import 'my_events_screen.dart';
@@ -181,6 +183,8 @@ class ProfileScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 12),
+            const _UpcomingEventsList(),
+            const SizedBox(height: 12),
             const _EventsSection(),
             const SizedBox(height: 20),
             _ActionTile(
@@ -233,7 +237,10 @@ class _StatsRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final quotaAsync = ref.watch(eventQuotaProvider);
+    // Real counters. These used to read `quota.limit - quota.remaining` —
+    // events created this month — for BOTH tiles, so "attended" and "hosted"
+    // always showed the same, wrong number.
+    final statsAsync = ref.watch(eventStatsProvider);
 
     return Row(
       children: [
@@ -247,7 +254,7 @@ class _StatsRow extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  quotaAsync.whenOrNull(data: (q) => '${q.limit - q.remaining}') ?? '--',
+                  statsAsync.whenOrNull(data: (st) => '${st.attended}') ?? '--',
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 28,
@@ -275,7 +282,7 @@ class _StatsRow extends ConsumerWidget {
             child: Column(
               children: [
                 Text(
-                  quotaAsync.whenOrNull(data: (q) => '${q.limit - q.remaining}') ?? '--',
+                  statsAsync.whenOrNull(data: (st) => '${st.hosted}') ?? '--',
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 28,
@@ -294,6 +301,155 @@ class _StatsRow extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// The events the user is actually going to. The "Upcoming Events" heading
+/// previously sat directly above the quota card, so it promised a list and
+/// showed an allowance instead.
+class _UpcomingEventsList extends ConsumerWidget {
+  const _UpcomingEventsList();
+
+  static const _max = 3;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final async = ref.watch(joinedEventsProvider('upcoming'));
+
+    return async.when(
+      loading: () => const _EventsCard(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(8),
+            child: SizedBox(
+                height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          ),
+        ),
+      ),
+      error: (_, __) => const _EventsCard(
+        child: Text(
+          "Couldn't load your upcoming events.",
+          style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText),
+        ),
+      ),
+      data: (page) {
+        if (page.events.isEmpty) {
+          return const _EventsCard(
+            child: Text(
+              "You're not going to anything yet. Join an event from Explore.",
+              style: TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText),
+            ),
+          );
+        }
+        final shown = page.events.take(_max).toList();
+        return Column(
+          children: [
+            for (final e in shown) ...[
+              _UpcomingEventRow(event: e),
+              if (e != shown.last) const SizedBox(height: 8),
+            ],
+            if (page.total > shown.length) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MyEventsScreen()),
+                  ),
+                  child: Text('See all ${page.total}'),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _UpcomingEventRow extends StatelessWidget {
+  const _UpcomingEventRow({required this.event});
+  final EventModel event;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => EventDetailScreen(eventId: event.id)),
+      ),
+      child: _EventsCard(
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: AppColors.tertiary,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${event.eventDate.toLocal().day}',
+                    style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary),
+                  ),
+                  Text(
+                    _month(event.eventDate),
+                    style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    event.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.onSurface),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${_time(event.eventDate)} · ${event.participantCount} going',
+                    style: const TextStyle(
+                        fontFamily: 'Inter', fontSize: 12, color: AppColors.subtleText),
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: AppColors.mutedText),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _month(DateTime d) {
+    const m = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    return m[d.toLocal().month - 1];
+  }
+
+  static String _time(DateTime d) {
+    final l = d.toLocal();
+    final h = l.hour % 12 == 0 ? 12 : l.hour % 12;
+    return '$h:${l.minute.toString().padLeft(2, '0')} ${l.hour < 12 ? 'AM' : 'PM'}';
   }
 }
 
@@ -398,6 +554,8 @@ class _EventsSection extends ConsumerWidget {
     );
     if (created == true) {
       ref.invalidate(eventQuotaProvider);
+      ref.invalidate(eventStatsProvider);
+      ref.invalidate(joinedEventsProvider('upcoming'));
       await ref.read(eventsProvider.notifier).refresh();
     }
   }
