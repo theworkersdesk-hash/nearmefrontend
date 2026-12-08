@@ -10,8 +10,10 @@ import 'providers.dart';
 class DiscoverFilters {
   const DiscoverFilters({this.category});
 
-  /// Radius is fixed at 5km by the backend; exposed only for display.
-  final double radiusKm = 5;
+  // radiusKm was here purely to render "within 5 km" in the filter sheet. That
+  // line and the location filter are gone, so the field had no remaining
+  // reader. The radius itself is still fixed server-side and never sent by the
+  // client (see discover_service.dart).
   final String? category; // gen_z | millennial | gen_x | null (All)
 
   DiscoverFilters copyWith({String? category, bool clearCategory = false}) =>

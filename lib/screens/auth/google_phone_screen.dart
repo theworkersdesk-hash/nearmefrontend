@@ -12,6 +12,7 @@ import '../../providers/auth_provider.dart';
 import '../../utils/validators.dart';
 import '../../widgets/common/hloppl_button.dart';
 import '../../widgets/common/hloppl_text_field.dart';
+import '../../providers/config_provider.dart';
 
 /// Completes Google sign-up for a NEW user: collect a phone, OTP-verify it, then
 /// the account is created (Firebase email is already verified). On success the
@@ -47,7 +48,7 @@ class _GooglePhoneScreenState extends ConsumerState<GooglePhoneScreen> {
 
   void _startTimer() {
     _timer?.cancel();
-    setState(() => _secondsLeft = AppConstants.otpResendSeconds);
+    setState(() => _secondsLeft = ref.read(appConfig).otpResendSeconds);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (_secondsLeft <= 1) {
         t.cancel();

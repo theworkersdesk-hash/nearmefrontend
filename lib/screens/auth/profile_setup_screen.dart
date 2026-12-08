@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/constants.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/validators.dart';
 import '../../widgets/common/avatar_uploader.dart';
 import '../../widgets/common/hloppl_text_field.dart';
+import '../../providers/config_provider.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
   const ProfileSetupScreen({super.key});
@@ -159,7 +159,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       TextFormField(
                         controller: _bio,
                         maxLines: 4,
-                        maxLength: AppConstants.maxBioLength,
+                        maxLength: ref.watch(appConfig).maxBioLength,
                         decoration: const InputDecoration(
                           hintText: 'Tell us about your interests, passions, and what brings you to vibe...',
                           hintStyle: TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText),
@@ -246,7 +246,10 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              ...AppConstants.interestTags.map((tag) {
+              // Interests come from GET /api/config (admin-managed), falling back
+              // to the compiled list when config has never loaded.
+              ...ref.watch(appConfig).interests.map((option) {
+                final tag = option.value;
                 final selected = _interests.contains(tag);
                 return GestureDetector(
                   onTap: () => setState(() =>
@@ -261,7 +264,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      tag,
+                      option.label,
                       style: TextStyle(
                         fontFamily: 'Inter',
                         fontSize: 13,

@@ -7,6 +7,7 @@ import 'package:pinput/pinput.dart';
 import '../../config/constants.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/config_provider.dart';
 
 /// Navigation args for the OTP screen: verify email first, then phone.
 class OtpArgs {
@@ -29,6 +30,8 @@ enum _Step { email, phone }
 class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
   final _pinController = TextEditingController();
   _Step _step = _Step.email;
+  // Placeholder only: _startTimer() overwrites this from admin config
+  // before it is ever rendered. A field initializer cannot read `ref`.
   int _secondsLeft = AppConstants.otpResendSeconds;
   Timer? _timer;
 
@@ -51,7 +54,7 @@ class _OtpVerificationScreenState extends ConsumerState<OtpVerificationScreen> {
 
   void _startTimer() {
     _timer?.cancel();
-    setState(() => _secondsLeft = AppConstants.otpResendSeconds);
+    setState(() => _secondsLeft = ref.read(appConfig).otpResendSeconds);
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
       if (_secondsLeft <= 1) {
         t.cancel();

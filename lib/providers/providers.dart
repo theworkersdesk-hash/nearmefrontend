@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../services/chat_service.dart';
+import '../services/config_service.dart';
 import '../services/connection_service.dart';
 import '../services/discover_service.dart';
 import '../services/event_service.dart';
@@ -24,6 +25,10 @@ final storageServiceProvider =
 
 final apiServiceProvider = Provider<ApiService>((ref) {
   return ApiService(ref.watch(storageServiceProvider));
+});
+
+final configServiceProvider = Provider<ConfigService>((ref) {
+  return ConfigService(ref.watch(apiServiceProvider));
 });
 
 final authServiceProvider = Provider<AuthService>((ref) {

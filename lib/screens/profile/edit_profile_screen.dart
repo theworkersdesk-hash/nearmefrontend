@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../config/constants.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../utils/validators.dart';
 import '../../widgets/common/avatar_uploader.dart';
 import '../../widgets/common/hloppl_text_field.dart';
+import '../../providers/config_provider.dart';
 
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
@@ -134,12 +134,12 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       TextFormField(
                         controller: _bio,
                         maxLines: 4,
-                        maxLength: AppConstants.maxBioLength,
+                        maxLength: ref.watch(appConfig).maxBioLength,
                         onChanged: (_) => setState(() {}),
                         decoration: InputDecoration(
                           hintText: 'Tell us about your interests, passions, and what brings you to vibe...',
                           hintStyle: const TextStyle(fontFamily: 'Inter', fontSize: 13, color: AppColors.mutedText),
-                          counterText: '$bioLength / ${AppConstants.maxBioLength}',
+                          counterText: '$bioLength / ${ref.watch(appConfig).maxBioLength}',
                           counterStyle: const TextStyle(fontFamily: 'Inter', fontSize: 12, color: AppColors.subtleText),
                         ),
                       ),
@@ -178,7 +178,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         spacing: 8,
                         runSpacing: 8,
                         children: [
-                          ...AppConstants.interestTags.map((tag) {
+                          // Interests come from GET /api/config (admin-managed), falling back
+                          // to the compiled list when config has never loaded.
+                          ...ref.watch(appConfig).interests.map((option) {
+                            final tag = option.value;
                             final selected = _interests.contains(tag);
                             return GestureDetector(
                               onTap: () => setState(() =>
@@ -193,7 +196,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
-                                  tag,
+                                  option.label,
                                   style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 13,

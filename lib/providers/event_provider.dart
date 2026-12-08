@@ -28,6 +28,7 @@ class EventsState {
     this.hasMore = true,
     this.page = 1,
     this.error,
+    this.isOffline = false,
   });
 
   final List<EventModel> events;
@@ -38,6 +39,10 @@ class EventsState {
   final int page;
   final String? error;
 
+  /// True when the last failure was a network failure rather than a server
+  /// error, so the UI can show the offline state instead of raw error text.
+  final bool isOffline;
+
   EventsState copyWith({
     List<EventModel>? events,
     EventTab? tab,
@@ -46,6 +51,7 @@ class EventsState {
     bool? hasMore,
     int? page,
     String? error,
+    bool? isOffline,
     bool clearError = false,
   }) =>
       EventsState(
@@ -56,6 +62,9 @@ class EventsState {
         hasMore: hasMore ?? this.hasMore,
         page: page ?? this.page,
         error: clearError ? null : (error ?? this.error),
+        // Clearing the error clears the offline flag with it: they describe the
+        // same failure and must never disagree.
+        isOffline: clearError ? false : (isOffline ?? this.isOffline),
       );
 }
 
@@ -122,7 +131,9 @@ class EventsNotifier extends StateNotifier<EventsState> {
     } on ApiException catch (e) {
       // Keep any cached events on failure; only surface the error if empty.
       state = state.copyWith(
-          isLoading: false, error: state.events.isEmpty ? e.message : null);
+          isLoading: false,
+          error: state.events.isEmpty ? e.message : null,
+          isOffline: state.events.isEmpty && e.isNetworkError);
     }
   }
 
@@ -141,7 +152,8 @@ class EventsNotifier extends StateNotifier<EventsState> {
         page: next,
       );
     } on ApiException catch (e) {
-      state = state.copyWith(isLoadingMore: false, error: e.message);
+      state = state.copyWith(
+          isLoadingMore: false, error: e.message, isOffline: e.isNetworkError);
     }
   }
 
@@ -151,7 +163,7 @@ class EventsNotifier extends StateNotifier<EventsState> {
       await refresh();
       return true;
     } on ApiException catch (e) {
-      state = state.copyWith(error: e.message);
+      state = state.copyWith(error: e.message, isOffline: e.isNetworkError);
       return false;
     }
   }

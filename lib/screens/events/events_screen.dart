@@ -10,6 +10,8 @@ import '../../widgets/events/explore_widgets.dart';
 import '../games/game_home_screen.dart';
 import 'event_detail_screen.dart';
 import 'event_list_screen.dart';
+import '../../providers/config_provider.dart';
+import '../../widgets/common/offline_view.dart';
 
 class EventsScreen extends ConsumerStatefulWidget {
   const EventsScreen({super.key});
@@ -154,6 +156,15 @@ class _EventsScreenState extends ConsumerState<EventsScreen> {
   Widget _body(EventsState state, EventsNotifier notifier) {
     if (state.isLoading) {
       return const Center(child: CircularProgressIndicator());
+    }
+    // A network failure gets the offline treatment; a server error keeps its
+    // own message, because "you're offline" would be a lie.
+    if (state.isOffline) {
+      return OfflineView(
+        compact: true,
+        message: ref.watch(appConfig).offlineMessage,
+        onRetry: notifier.refresh,
+      );
     }
     if (state.error != null) {
       return Center(

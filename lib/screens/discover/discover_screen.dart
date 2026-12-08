@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../config/constants.dart';
 import '../../config/theme.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/connection_provider.dart';
@@ -10,9 +9,9 @@ import '../../providers/discover_provider.dart';
 import '../../providers/providers.dart';
 import '../../utils/ui_feedback.dart';
 import '../../widgets/discover/user_card.dart';
-import '../../widgets/maps/current_location_map.dart';
 import 'pending_requests_screen.dart';
 import 'user_profile_view.dart';
+import '../../providers/config_provider.dart';
 
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({super.key});
@@ -42,12 +41,21 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     super.dispose();
   }
 
-  static const _categories = [
-    (label: 'All', value: null),
-    (label: 'Gen Z', value: 'gen_z'),
-    (label: 'Millennial', value: 'millennial'),
-    (label: 'Gen X', value: 'gen_x'),
-  ];
+  /// Generation filter chips. 'All' is always first and is not a config row —
+  /// it means "no filter", not a generation.
+  List<({String label, String? value})> _generationChips() {
+    final options = ref.read(appConfig).generations;
+    return [
+      (label: 'All', value: null),
+      if (options.isNotEmpty)
+        for (final o in options) (label: o.label, value: o.value)
+      else ...[
+        (label: 'Gen Z', value: 'gen_z'),
+        (label: 'Millennial', value: 'millennial'),
+        (label: 'Gen X', value: 'gen_x'),
+      ],
+    ];
+  }
 
   void _openFilters() {
     final notifier = ref.read(discoverProvider.notifier);
@@ -68,29 +76,12 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               children: [
                 Text('Filters', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 16),
-                Row(
-                  children: [
-                    const Icon(Icons.place, color: AppColors.primary, size: 20),
-                    const SizedBox(width: 6),
-                    Text('Showing people within '
-                        '${state.filters.radiusKm.round()} km'),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Range is fixed at ${AppConstants.defaultRadiusKm.round()} km '
-                  'and updates from your current location.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-                const SizedBox(height: 12),
-                const CurrentLocationMap(height: 140),
-                const SizedBox(height: 16),
                 Text('Generation',
                     style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
-                  children: _categories.map((c) {
+                  children: _generationChips().map((c) {
                     final selected = state.filters.category == c.value;
                     return ChoiceChip(
                       label: Text(c.label),

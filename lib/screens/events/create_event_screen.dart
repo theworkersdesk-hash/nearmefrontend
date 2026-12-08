@@ -9,6 +9,8 @@ import '../../providers/providers.dart';
 import '../../services/maps_service.dart';
 import '../../widgets/events/premium_plans_sheet.dart';
 import '../../widgets/maps/location_picker.dart';
+import '../../models/app_config_model.dart';
+import '../../providers/config_provider.dart';
 
 class CreateEventScreen extends ConsumerStatefulWidget {
   const CreateEventScreen({super.key});
@@ -54,6 +56,8 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   int _currentStep = 0;
   static const _totalSteps = 6;
 
+  // Compiled fallbacks, used only until /api/config resolves (or on a first
+  // launch with no network). Categories are admin-managed; see migration 018.
   static const _offlineCategories = [
     'marathon', 'yoga', 'kirtan', 'meetup', 'workshop',
     'sports', 'hiking', 'volunteering', 'food_fest', 'art',
@@ -63,8 +67,25 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
     'coding', 'meditation', 'language_exchange', 'debate', 'webinar',
   ];
 
-  List<String> get _categories =>
-      _online ? _onlineCategories : _offlineCategories;
+  /// Categories for the current mode, from admin config.
+  ///
+  /// `metadata.mode` groups each category as online or offline. A category with
+  /// no mode set shows in both, so an admin adding one without metadata is
+  /// still usable rather than invisible.
+  List<ConfigOption> get _categoryOptions {
+    final all = ref.watch(appConfig).eventCategories;
+    if (all.isNotEmpty) {
+      final wanted = _online ? 'online' : 'offline';
+      final filtered = all
+          .where((o) => o.metadata['mode'] == null || o.metadata['mode'] == wanted)
+          .toList(growable: false);
+      if (filtered.isNotEmpty) return filtered;
+    }
+    return [
+      for (final c in (_online ? _onlineCategories : _offlineCategories))
+        ConfigOption(value: c, label: c.replaceAll('_', ' ')),
+    ];
+  }
 
   @override
   void dispose() {
@@ -738,12 +759,17 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
   }
 
   Widget _styledDropdown() {
+    final options = _categoryOptions;
+    // DropdownButtonFormField asserts that `value` is among `items`. An admin
+    // can remove or deactivate the category this form defaulted to, so fall
+    // back to showing the hint rather than tripping that assert.
+    final selected = options.any((o) => o.value == _category) ? _category : null;
     return DropdownButtonFormField<String>(
-      value: _category,
+      value: selected,
       style: const TextStyle(fontFamily: 'Inter', fontSize: 14, color: AppColors.onSurface),
       decoration: const InputDecoration(hintText: 'Select category'),
-      items: _categories
-          .map((c) => DropdownMenuItem(value: c, child: Text(c.replaceAll('_', ' '))))
+      items: options
+          .map((o) => DropdownMenuItem(value: o.value, child: Text(o.label)))
           .toList(),
       onChanged: (v) => setState(() => _category = v ?? _category),
     );
@@ -770,12 +796,12 @@ class _CreateEventScreenState extends ConsumerState<CreateEventScreen> {
       children: [
         _typeChip('Offline', !_online, () => setState(() {
           _online = false;
-          _category = _offlineCategories.first;
+          _category = _categoryOptions.first.value;
         })),
         const SizedBox(width: 12),
         _typeChip('Online', _online, () => setState(() {
           _online = true;
-          _category = _onlineCategories.first;
+          _category = _categoryOptions.first.value;
         })),
       ],
     );
